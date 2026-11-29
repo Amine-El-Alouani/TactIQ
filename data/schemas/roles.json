@@ -1,0 +1,12 @@
+{
+  "roles": {
+    "player": 1,
+    "assistant_coach": 2,
+    "head_coach": 3
+  },
+  "rules": {
+    "player": "Lecture uniquement des notes approuvees",
+    "assistant_coach": "Questions, images, historique et brouillons; pas d'approbation",
+    "head_coach": "Toutes les actions plus modification, approbation et annulation"
+  }
+}
