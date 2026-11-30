@@ -7,8 +7,6 @@
 TactIQ est un assistant pour entraîneurs de football : il lit la photo d'un tableau tactique, répond avec des citations de documents (document et page) et prépare une note tactique que l'entraîneur valide avant tout enregistrement.
 
 - **Positionnement.** Dans la littérature et les outils examinés, les travaux sur le football portent sur le tracking ou les bases structurées ; aucun ne combine photo de tableau, documents de coaching cités et approbation d'une note.
-- **Architecture.** Cinq couches, avec un seul point d'écriture : le serveur MCP, après approbation.
-- **Planning.** Le plan d'exécution retenu sur 14 jours est détaillé dans [PROJECT_PLAN_2_WEEKS.md](docs/PROJECT_PLAN_2_WEEKS.md) ; la feuille de route initiale sur 15 jours reste décrite ci-dessous.
 - **Point de décision.** Le go / no-go du corpus (au moins 30 documents exploitables) est pris au jour 3 et consigné à la section 10 (indicateurs).
 
 ## Avancement de l'implementation
