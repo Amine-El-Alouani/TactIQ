@@ -25,3 +25,10 @@
 - Ajout du client Qdrant en memoire pour les tests locaux.
 - Ajout des metadonnees de role, licence, langue et version sur chaque passage.
 - Ajout du filtre Qdrant de niveau de role sur les recherches.
+
+## Jour 4 - API RAG textuel
+
+- Ajout du schema Pydantic pour les questions et citations.
+- Ajout de POST /ask avec filtre de role.
+- Ajout du refus hors contexte.
+- Ajout d'une reponse francaise avec document, page et passage verifiable.

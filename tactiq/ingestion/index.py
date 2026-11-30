@@ -5,6 +5,7 @@ from tactiq.ingestion.models import Passage
 
 
 VECTOR_SIZE = 384
+COLLECTION = "tactiq_documents"
 
 
 def hash_embedding(text: str) -> list[float]:
@@ -78,4 +79,10 @@ def search_passages(
         ),
         limit=limit,
     )
-    return [point.payload or {} for point in result]
+    return [
+        {
+            **(point.payload or {}),
+            "_score": float(point.score),
+        }
+        for point in result
+    ]

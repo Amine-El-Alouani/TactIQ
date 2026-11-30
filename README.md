@@ -8,11 +8,27 @@ TactIQ est un assistant pour entraîneurs de football : il lit la photo d'un tab
 
 - **Positionnement.** Dans la littérature et les outils examinés, les travaux sur le football portent sur le tracking ou les bases structurées ; aucun ne combine photo de tableau, documents de coaching cités et approbation d'une note.
 - **Architecture.** Cinq couches, avec un seul point d'écriture : le serveur MCP, après approbation.
-- **Planning.** Un plan détaillé sur 15 jours, en 5 phases et 5 jalons, mène au socle documentaire de l'étape 1.
+- **Planning.** Le plan d'exécution retenu sur 14 jours est détaillé dans [PROJECT_PLAN_2_WEEKS.md](docs/PROJECT_PLAN_2_WEEKS.md) ; la feuille de route initiale sur 15 jours reste décrite ci-dessous.
 - **Point de décision.** Le go / no-go du corpus (au moins 30 documents exploitables) est pris au jour 3 et consigné à la section 10 (indicateurs).
+
+## Avancement de l'implementation
+
+Cette section distingue les fonctionnalités réalisées des éléments prévus mais pas encore implémentés. Elle ne rapporte pas le temps passé sur les tâches.
+
+| Composant | Realise | A terminer / limites |
+| --- | --- | --- |
+| Squelette et API | Projet Python 3.11, FastAPI, `GET /health`, configuration, Docker Compose et test de sante. | Docker Compose est configure et valide, mais les services n'ont pas ete demarres car le moteur Docker Desktop n'etait pas disponible. |
+| Corpus documentaire | Manifeste de 30 entrees : 18 pages Wikipedia en anglais et 12 fiches originales en francais. Les sources externes sont telechargees dans `data/raw/`, exclu de Git. | Les 30 entrees ne sont pas 30 sources externes. Les conditions completes de StatsBomb restent a verifier avant d'utiliser ou distribuer ses donnees. |
+| Ingestion et index | Extraction HTML/Markdown, extraction PDF par PyMuPDF, decoupage en passages, metadonnees et `min_role`. Une execution a produit 805 passages. Le filtre de role a un test unitaire. | Le repli OCR n'est pas implemente. Le decoupage ne conserve pas encore les titres de section. Les vecteurs sont un substitut local, pas BGE-M3. Qdrant est en memoire, pas persistant. |
+| Recherche documentaire | `POST /ask`, schemas Pydantic, recherche filtre par role, citations et refus heuristique hors contexte. Les tests couvrent les citations, le refus hors sujet et le role invalide. | La reponse est extractive, sans generation LLM. `X-Role` est un en-tete de demonstration, pas une authentification securisee. Les pages HTML sont referencees avec la page logique 1. |
+
+Les derniers tests locaux exécutés ont réussi. Les mesures d'ingestion ci-dessus proviennent d'une execution reelle; les vecteurs ne doivent pas etre presentes comme des embeddings BGE-M3.
+
+**Prochaine etape conseillee avant de considerer l'ingestion terminee :** implementer et tester le repli OCR, le decoupage par section, BGE-M3 et un index Qdrant persistant, puis verifier que les filtres par role fonctionnent avec les donnees persistantes.
 
 ## Sommaire
 
+0. [Avancement de l'implementation](#avancement-de-limplementation)
 1. [Cadrage](#1-cadrage)
 2. [Objectifs](#2-objectifs)
 3. [Problématique](#3-problématique)
@@ -310,23 +326,23 @@ Les six livrables de l'étape 1 sont rattachés à une échéance du planning. L
 | Réf. | Livrable | Échéance | Statut | Critère d'acceptation |
 | --- | --- | --- | --- | --- |
 | L1.1 | Note de cadrage et architecture | J15 | En cours | Sections 1 à 10 de ce document relues et validées |
-| L1.2 | Pipeline d'ingestion documentaire | J5 | À compléter | Corpus ingéré avec page et métadonnées, journal sans erreur bloquante |
-| L1.3 | Index Qdrant et métadonnées | J6 | À compléter | Tous les passages indexés avec page et niveau d'accès |
-| L1.4 | API FastAPI et chaîne RAG | J9 | À compléter | Réponses citées, filtrées par rôle ; premiers tests d'injection |
-| L1.5 | Interface de démonstration Streamlit | J10 | À compléter | Question, réponse et citations affichées pour les trois rôles |
-| L1.6 | Rapport de tests documentaires et d'accès | J14 | À compléter | Mesure des citations ; aucune fuite d'un passage staff vers un joueur |
+| L1.2 | Pipeline d'ingestion documentaire | J5 | En cours | Extraction HTML/Markdown/PDF et métadonnées commencées ; OCR et découpage par section restent à faire |
+| L1.3 | Index Qdrant et métadonnées | J6 | En cours | 805 passages indexés en mémoire avec pages et niveaux d'accès ; BGE-M3 et persistance restent à faire |
+| L1.4 | API FastAPI et chaîne RAG | J9 | En cours | `/ask` répond avec citations et filtre de rôle ; génération LLM et tests d'injection restent à faire |
+| L1.5 | Interface de démonstration Streamlit | J10 | Non commencé | Question, réponse et citations affichées pour les trois rôles |
+| L1.6 | Rapport de tests documentaires et d'accès | J14 | En cours | Tests unitaires de rôle présents ; mesure de fidélité des citations et rapport complet à produire |
 
-Statuts possibles : Non commencé, En cours, Terminé.
+Statuts possibles : Non commencé, En cours, Terminé. Les statuts sont mis à jour selon le code et les tests disponibles; une étape n'est pas considérée terminée si un critère de sécurité ou de reproductibilité manque.
 
 ### Indicateurs de l'étape 1
 
 | Indicateur | Cible de la feuille de route | Mesuré à | Valeur observée |
 | --- | --- | --- | --- |
-| Documents exploitables collectés (décision go / no-go) | 30 à 50, avec au moins 30 avant engagement complet | J3 | à renseigner |
-| Documents avec source, licence et version consignées | Tous | J3 | à renseigner |
-| Passages indexés avec page et niveau d'accès | Tous | J6 | à renseigner |
+| Documents declares au manifeste | 30 entrées (18 pages Wikipedia et 12 fiches originales) | J2 | 30 |
+| Documents avec source, licence et version consignées | Tous les documents declares | J2 | 30/30 champs renseignés; conditions StatsBomb à vérifier avant usage |
+| Passages indexés avec page et niveau d'accès | Tous les passages ingérés | J3 | 805 passages; pages HTML logiques = 1, index en mémoire |
 | Réponses de test dont la citation soutient l'affirmation | À mesurer | J13 | à renseigner |
-| Accès refusé à un joueur pour un passage réservé au staff | Aucune fuite | J14 | à renseigner |
+| Accès refusé à un joueur pour un passage réservé au staff | Aucune fuite | J3 | Aucun passage staff renvoyé dans le test unitaire du filtre |
 
 Les cibles chiffrées marquées « à mesurer » sont fixées après la première mesure, puis reportées comme objectifs ou résultats observés, jamais comme garanties.
 
